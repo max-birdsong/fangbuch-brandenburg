@@ -1,5 +1,5 @@
 import { go, useLang } from '../app';
-import { isDemo } from '../lib/supabase';
+import { isDemo } from '../lib/api';
 import { enterDemo } from '../lib/demo';
 import { LangSwitch } from '../components/LangSwitch';
 import { FundingLogos } from '../components/FundingLogos';

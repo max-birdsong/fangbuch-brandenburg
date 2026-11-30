@@ -1,9 +1,9 @@
-// Background sync between the local database and Supabase.
-// Push: upload rows with dirty = 1 (profile, then trips, then catches, because catches reference trips).
+// Background sync between the local database and the Captura server.
+// Push: upload everything with dirty = 1 in one request (the server saves all of it or nothing).
 // Pull: after signing in on a new device, download the angler's existing entries.
 import { db, getKV, setKV, surveyKey, wipeLocal, type Catch, type Profile, type SurveyResponse, type Trip } from './db';
 import { SURVEY } from '../data/survey';
-import { supabase } from './supabase';
+import { api, getSession, hasServer } from './api';
 
 type Listener = (s: SyncState) => void;
 export type SyncState = { running: boolean; lastOk: number | null; lastError: string | null };
@@ -20,9 +20,8 @@ export const subscribeSync = (l: Listener) => {
   return () => listeners.delete(l);
 };
 
-const tripToRow = (t: Trip, userId: string) => ({
+const tripToRow = (t: Trip) => ({
   id: t.id,
-  user_id: userId,
   water_id: t.waterId,
   water_name: t.waterName,
   water_other: t.waterOther,
@@ -38,10 +37,9 @@ const tripToRow = (t: Trip, userId: string) => ({
   deleted: t.deleted
 });
 
-const catchToRow = (c: Catch, userId: string) => ({
+const catchToRow = (c: Catch) => ({
   id: c.id,
   trip_id: c.tripId,
-  user_id: userId,
   species: c.species,
   count: c.count,
   length_cm: c.lengthCm,
@@ -50,8 +48,7 @@ const catchToRow = (c: Catch, userId: string) => ({
   deleted: c.deleted
 });
 
-const profileToRow = (p: Profile, userId: string, lang: string) => ({
-  id: userId,
+const profileToRow = (p: Profile, lang: string) => ({
   lang,
   years_fishing: p.yearsFishing,
   home_country: p.homeCountry,
@@ -87,84 +84,57 @@ export async function pendingCount() {
 }
 
 export async function syncNow(): Promise<void> {
-  if (!supabase || state.running || !navigator.onLine) return;
-  const { data: sess } = await supabase.auth.getSession();
+  if (!hasServer || state.running || !navigator.onLine) return;
   // Anglers sign up with email before using the app, so there is always an account. Without a
   // session (e.g. signed out) nothing is uploaded: data must never attach to a different account.
-  const userId = sess.session?.user.id;
-  if (!userId) return;
+  if (!getSession()) return;
   emit({ running: true, lastError: null });
   try {
     const lang = await getKV<string>('lang', 'de');
     const profile = await getKV<Profile | null>('profile', null);
-    if (profile?.dirty) {
-      const { error } = await supabase.from('profiles').upsert(profileToRow(profile, userId, lang));
-      if (error) throw error;
-      const cur = await getKV<Profile | null>('profile', null);
-      if (cur && cur.updatedAt === profile.updatedAt) await setKV('profile', { ...cur, dirty: 0 });
-    }
-
     const trips = await db.trips.where('dirty').equals(1).toArray();
-    if (trips.length) {
-      const { error } = await supabase.from('trips').upsert(trips.map((t) => tripToRow(t, userId)));
-      if (error) throw error;
-      await markClean('trips', trips);
-    }
-
     const catches = await db.catches.where('dirty').equals(1).toArray();
-    if (catches.length) {
-      const { error } = await supabase.from('catches').upsert(catches.map((c) => catchToRow(c, userId)));
-      if (error) throw error;
-      await markClean('catches', catches);
-    }
-
     const survey = await getKV<SurveyResponse | null>(surveyKey(SURVEY.id), null);
-    if (survey?.dirty) {
-      const { error } = await supabase.from('survey_responses').upsert(
-        {
-          id: survey.id,
-          user_id: userId,
-          survey_id: survey.surveyId,
-          survey_version: survey.version,
-          answers: survey.answers,
-          started_at: survey.startedAt,
-          completed_at: survey.completedAt
-        },
-        { onConflict: 'user_id,survey_id' }
-      );
-      if (error) throw error;
-      const cur = await getKV<SurveyResponse | null>(surveyKey(SURVEY.id), null);
-      if (cur && cur.updatedAt === survey.updatedAt) await setKV(surveyKey(SURVEY.id), { ...cur, dirty: 0 });
-    }
-    // Once a day: tell the server the angler is still active (accounts unused for years are
-    // deleted automatically, see purge_inactive_accounts in supabase/schema.sql).
+    const body = {
+      profile: profile?.dirty ? profileToRow(profile, lang) : undefined,
+      trips: trips.map(tripToRow),
+      catches: catches.map(catchToRow),
+      survey: survey?.dirty
+        ? { id: survey.id, survey_id: survey.surveyId, survey_version: survey.version, answers: survey.answers, started_at: survey.startedAt, completed_at: survey.completedAt }
+        : undefined
+    };
+    // Something to upload, or once a day anyway (the server notes that the account is still in use;
+    // accounts unused for years are deleted automatically).
     const today = new Date().toISOString().slice(0, 10);
-    if ((await getKV<string>('lastSeenPing', '')) !== today) {
-      const { error } = await supabase.rpc('touch_last_seen');
-      if (!error) await setKV('lastSeenPing', today);
+    if (body.profile || trips.length || catches.length || body.survey || (await getKV<string>('lastSeenPing', '')) !== today) {
+      await api('POST', 'sync', body);
+      await setKV('lastSeenPing', today);
+      if (profile?.dirty) {
+        const cur = await getKV<Profile | null>('profile', null);
+        if (cur && cur.updatedAt === profile.updatedAt) await setKV('profile', { ...cur, dirty: 0 });
+      }
+      await markClean('trips', trips);
+      await markClean('catches', catches);
+      if (survey?.dirty) {
+        const cur = await getKV<SurveyResponse | null>(surveyKey(SURVEY.id), null);
+        if (cur && cur.updatedAt === survey.updatedAt) await setKV(surveyKey(SURVEY.id), { ...cur, dirty: 0 });
+      }
     }
     emit({ running: false, lastOk: Date.now() });
   } catch (e) {
     console.warn('Sync failed', e);
-    emit({ running: false, lastError: e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e) });
+    emit({ running: false, lastError: e instanceof Error ? e.message : String(e) });
   }
 }
 
 /** Downloads the signed-in angler's data. Used after signing in on a new device. */
 export async function pullAll(): Promise<void> {
-  if (!supabase) return;
-  const { data: sess } = await supabase.auth.getSession();
-  const userId = sess.session?.user.id;
-  if (!userId) return;
-
-  // Always filter by the signed-in angler: admins may read everyone's rows, and those must
-  // never end up in the admin's own log on the phone.
-  const [{ data: p }, { data: trips }, { data: catches }, { data: survey }] = await Promise.all([
-    supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
-    supabase.from('trips').select('*').eq('user_id', userId).eq('deleted', false),
-    supabase.from('catches').select('*').eq('user_id', userId).eq('deleted', false),
-    supabase.from('survey_responses').select('*').eq('user_id', userId).eq('survey_id', SURVEY.id).maybeSingle()
-  ]);
+  if (!hasServer || !getSession()) return;
+  // Only ever the signed-in angler's own rows (also for admins).
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { profile: p, trips, catches, survey } = await api<{ profile: any; trips: any[]; catches: any[]; survey: any }>(
+    'GET', `data?survey=${encodeURIComponent(SURVEY.id)}`
+  );
 
   if (survey) {
     const local = await getKV<SurveyResponse | null>(surveyKey(SURVEY.id), null);

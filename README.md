@@ -19,57 +19,41 @@ Status: **proof of concept / pilot**. Licensed to IfB, all rights reserved.
 - German, English and Polish (Polish texts are a draft, to be checked by a native speaker). Polish phones start in Polish. Polish anglers see the PZW permit types first, and the border rivers as Odra / Nysa Łużycka.
 - Personal dashboard ("Statistik"): season numbers, personal records per species, fish per hour by month, by water and by time of day, totals for all participants (only shown from 5 anglers on) and what was caught recently.
 - Realistic size limits per species (`SPECIES_MAX_CM` in `src/data/catalog.ts`): unusually large fish need a second tap, impossible sizes are refused.
-- Anglers can download their own data (CSV) and delete their account with all data (everything is deleted). Accounts unused for `retention_years` (setting in the database, placeholder 3) are deleted automatically every night; their fishing data is kept only in anonymous archive tables.
+- Anglers can download their own data (CSV) and delete their account with all data (everything is deleted). Accounts unused for `RETENTION_YEARS` (server setting, placeholder 3) are deleted automatically every night; their fishing data is kept only in anonymous archive tables.
 - Interreg funding line on the start screen and in the profile; the official logo file goes in `public/logos/`.
+
+## How it is built
+
+- **The app** (`src/`): React, installable web app (PWA). Works offline: everything is saved on the phone first (IndexedDB) and uploaded in the background.
+- **The server** (`server/`): one small Node.js program, no framework. It serves the app, sends sign-in codes by email, stores the data, computes the shared numbers, and makes the nightly encrypted backups. The database is a single SQLite file (built into Node.js). Its only outside package is `nodemailer` (sending email).
+- **Hosting**: one container on Sliplane (Germany). See [docs/operations.md](docs/operations.md).
 
 ## Run it locally
 
-Requires Node.js 20+.
+Requires Node.js 22.13 or newer.
 
 ```bash
 npm install
-npm run dev
+cp .env.example .env
+npm run build && npm run server     # app + server at http://localhost:8787
 ```
 
-Open the printed URL. Without Supabase settings the app runs in **demo mode**: everything works, data stays in the browser.
+Without `SMTP_HOST` the sign-in emails (with the code) are printed in the server window. While changing the app, run `npm run server` in one window and `npm run dev` in another (the dev app forwards `/api` to the server).
 
-## Connect the database (Supabase, free tier)
-
-1. Create a project at supabase.com, region **EU (Frankfurt)**.
-2. SQL Editor: paste and run `supabase/schema.sql` (tables, access rules, export views).
-3. Authentication > Sign In / Providers: enable **Allow anonymous sign-ins** and **Email**.
-4. Authentication > URL Configuration: set the Site URL to the deployed app address (the sign-in link in the email returns there).
-5. Put the Project URL and publishable (anon) key in `.env.production` (used by the deployed app) and, for local testing against the database, in `.env` (copy `.env.example`).
-6. `npm run dev` again. The home screen shows "All entries backed up" once sync works.
-
-Before a real pilot:
-
-- Supabase's built-in email sender is heavily rate limited. Set up custom SMTP (IfB mail server or a free provider such as Brevo) under Authentication > Emails > SMTP.
-- Turn on CAPTCHA protection for sign-ins (Authentication > Attack Protection) to stop bots creating anonymous accounts.
-- Sign Supabase's data processing agreement (DPA) and have the IfB data protection officer review the privacy text in `src/i18n.ts` (marked as draft).
+`npm test` runs the server tests (sign-in, saving, access rules, stats, admin exports, deletion, backups and restore).
 
 ## Getting the data out
 
-In the Supabase dashboard, SQL Editor:
+Admins (email addresses in `ADMIN_EMAILS` on the server) open the dashboard in the app: Profile > Auswertung (`#/admin`). It shows key figures and charts for all anglers and offers downloads (semicolon CSV, `read_csv2` in R):
 
-```sql
-select * from export_trips;    -- one row per fishing day, with fish counts and angler profile
-select * from export_catches;  -- one row per catch entry
-select * from export_survey_long;  -- survey answers, see below
-```
+- **Alle Angeltage**: one row per fishing day, with hours fished, number of fish, and the angler's profile.
+- **Alle Fänge**: one row per catch entry.
+- **Umfrage (lang)**: survey answers, one row per angler and item. Pivot to wide in R, e.g. `tidyr::pivot_wider(names_from = item, values_from = value)`.
+- **Kontaktliste (Opt-ins)**: email addresses of anglers who agreed to be contacted, and what about.
 
-Then "Download CSV". `user_id` is a pseudonymous ID; names and emails are never part of the exports. Deleted entries are excluded.
+The research files include the anonymously archived data of accounts deleted for inactivity (`source` = `archived`). Anglers appear only as a pseudonymous `person_id`; email addresses are never in them.
 
-## Dashboard
-
-The app has a research dashboard at `#/admin` (Profile > Auswertung): key figures, fishing days per week, fish per angler-hour by water, catch by species (kept/released), survey scale means and motivations, and CSV downloads.
-
-- Everyone can open it, but it only shows **this device's** data unless the account is an admin.
-- To see all anglers: secure your account with your email in the app (Profile > Mit E-Mail sichern), then in the Supabase SQL Editor run
-  ```sql
-  insert into public.admins (user_id) select id from auth.users where email = 'you@example.org';
-  ```
-  and sign in on the device with that email. Admins can read all data but cannot change it.
+Everyone else who opens the dashboard sees only their own data on that phone, so the page is safe to open.
 
 ## Survey
 
@@ -77,11 +61,7 @@ Questions live in `src/data/survey.ts`, one plain file with DE/EN wording, scale
 
 The item wordings are reconstructed from the cited scales and the German versions are drafts. **Check them against the original publications before fielding.**
 
-Export (long format, one row per angler and item):
-
-```sql
-select * from export_survey_long;
-```
+Export: "Umfrage (lang)" in the dashboard (one row per angler and item).
 
 Scale answers are stored 1 to 5 as answered; items marked `reverse` in the survey file still need reverse-coding in analysis.
 
@@ -102,26 +82,39 @@ This calls the public Overpass API and takes a few minutes. Review the result be
 
 ## Deploy
 
-Any static host works (`npm run build` produces `dist/`). Free options:
+**The real app:** one container on Sliplane, see [docs/operations.md](docs/operations.md). Merging to `main` redeploys it.
 
-- **Cloudflare Pages / Netlify**: connect the repo, build command `npm run build`, output `dist`, set the two `VITE_SUPABASE_*` variables.
-- **GitHub Pages**: the included workflow `.github/workflows/deploy.yml` builds and publishes on every push to `main` (public repo, or a paid plan for private ones), using the Supabase settings in `.env.production`. Set Pages source to "GitHub Actions".
+**Public demo (no server, no real data):** `.github/workflows/deploy.yml` publishes a build with `VITE_DEMO=1` to GitHub Pages on every push to `main`. Data stays in the visitor's browser.
 
-The app must be served over HTTPS for GPS and offline mode (all of the above do this).
+The app must be served over HTTPS for GPS and offline mode.
 
 ## Project layout
 
 ```
 src/
-  main.tsx            routes and app start
-  i18n.ts             all texts (DE/EN), privacy draft
-  data/catalog.ts     species, methods, licenses (codes stored in DB)
-  lib/db.ts           local offline database (IndexedDB)
-  lib/sync.ts         background sync with Supabase
-  lib/auth.ts         anonymous start, email code sign-in
+  main.tsx            routes and app start (also handles the sign-in link)
+  i18n.ts             all texts (DE/EN/PL), privacy draft
+  data/catalog.ts     species, methods, licenses (codes stored in the database)
+  lib/db.ts           local offline database on the phone (IndexedDB)
+  lib/api.ts          talking to the server, session on the phone
+  lib/sync.ts         background upload / download
+  lib/auth.ts         sign-in with email code or link
   lib/waters.ts       water list, nearest-water matching, search
   screens/            one file per screen
-supabase/schema.sql   database schema, access rules, export views
+server/
+  index.mjs           starts the server and the nightly jobs
+  app.mjs             web server and the list of API routes
+  auth.mjs            sign-in codes, links, sessions, rate limits
+  data.mjs            saving, stats for anglers, admin data and exports, automatic deletion
+  db.mjs              database structure (migrations)
+  backup.mjs          encrypted backups, restore, restore test, off-site copy
+  jobs.mjs            nightly jobs and monitoring
+  mail.mjs            sign-in email (DE/PL/EN)
+  cli.mjs             maintenance commands (backup, restore, ...)
+  test/               tests (npm test)
+Dockerfile            the container that runs on Sliplane
+deploy/               settings template and a compose file for testing the container locally
+docs/                 hosting plan, operations guide
 scripts/              water import (OSM), starter list, icon generation
 ```
 
@@ -131,5 +124,5 @@ scripts/              water import (OSM), starter list, icon generation
 - Check survey item wording against the original scales (`src/data/survey.ts`).
 - Minimum age and consent for under-16s (DSB).
 - Spatial units for the Oder and other large rivers.
-- Hosting: rented German server with self-hosted Supabase, see [docs/hosting.md](docs/hosting.md) (setup steps and timeline to the 1 May launch).
+- Hosting: one container on Sliplane (Germany), see [docs/hosting.md](docs/hosting.md) (plan and timeline to the 1 May launch) and [docs/operations.md](docs/operations.md) (setup, backups, restore, handover).
 - Retention period for automatic deletion (data protection officer).

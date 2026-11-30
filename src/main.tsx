@@ -9,11 +9,11 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import './styles.css';
 import { ConfirmProvider, LangProvider, useLang, useRoute } from './app';
-import { useSession } from './lib/auth';
+import { signInWithLink, useSession } from './lib/auth';
 import { useProfile } from './lib/hooks';
 import { adoptSession, startAutoSync } from './lib/sync';
 import { loadWaters } from './lib/waters';
-import { isDemo, isTryMode, supabase } from './lib/supabase';
+import { hasServer, isDemo, isTryMode } from './lib/api';
 import { exitDemo } from './lib/demo';
 import { seedDemo } from './lib/demoSeed';
 import { Welcome } from './screens/Welcome';
@@ -22,7 +22,6 @@ import { ProfileForm } from './screens/ProfileForm';
 import { Home } from './screens/Home';
 import { Catches } from './screens/Catches';
 import { Profile } from './screens/Profile';
-import { SecureAccount } from './screens/SecureAccount';
 import { Privacy } from './screens/Privacy';
 import { Survey, SurveyThanks } from './screens/Survey';
 import { Admin } from './screens/Admin';
@@ -72,8 +71,6 @@ function Router() {
       return <Catches />;
     case 'profile':
       return r[1] === 'edit' ? <ProfileForm mode="edit" /> : <Profile />;
-    case 'secure':
-      return <SecureAccount />;
     case 'admin':
       return <Admin />;
     case 'survey':
@@ -83,12 +80,12 @@ function Router() {
   }
 }
 
-// Links in Supabase emails come back as #access_token=... or #message=...; that clashes with the
-// hash routes. Let Supabase read it first, then send the angler to the start screen.
-if (/(access_token|error_description|message)=/.test(location.hash)) {
-  const clean = () => history.replaceState(null, '', `${location.pathname}#/`);
-  if (supabase) void supabase.auth.getSession().finally(() => { clean(); dispatchEvent(new HashChangeEvent('hashchange')); });
-  else clean();
+// Opened from the sign-in link in the email (?login=...): sign in, then go to the start screen.
+// If the link is old or used, the angler simply lands on the start screen and can ask for a code.
+const loginToken = new URLSearchParams(location.search).get('login');
+if (loginToken) {
+  history.replaceState(null, '', `${location.pathname}#/`);
+  if (hasServer) void signInWithLink(loginToken).catch((e) => console.warn('Sign-in link not valid', e)).finally(() => dispatchEvent(new HashChangeEvent('hashchange')));
 }
 
 registerSW({ immediate: true });

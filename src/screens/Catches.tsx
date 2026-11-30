@@ -9,7 +9,7 @@ import { useCatches, useOnline, useTrips } from '../lib/hooks';
 import { personalStats, seasons, speciesCollection, yearOf, type CommunityStats } from '../lib/personalStats';
 import { BitingCard } from '../components/BitingCard';
 import { useWaterStats } from '../lib/biting';
-import { supabase } from '../lib/supabase';
+import { api, getSession, hasServer } from '../lib/api';
 import { fmtDateShort } from '../lib/util';
 import { localWaterName } from '../lib/waterNames';
 
@@ -35,13 +35,13 @@ export function Catches() {
     let live = true;
     const key = `community:${commYear}`;
     void getKV<CommunityStats | null>(key, null).then((c) => live && setCommunity(c));
-    if (supabase && online) {
-      void supabase.rpc('community_stats', { season: commYear }).then(({ data, error }) => {
-        if (!live || error || !data) return;
-        const c = { ...(data as CommunityStats), fetchedAt: Date.now() };
+    if (hasServer && getSession() && online) {
+      api<CommunityStats>('GET', `stats/community?season=${commYear}`).then((data) => {
+        if (!live) return;
+        const c = { ...data, fetchedAt: Date.now() };
         setCommunity(c);
         void setKV(key, c);
-      });
+      }).catch(() => {});
     }
     return () => { live = false; };
   }, [commYear, online]);
@@ -181,7 +181,7 @@ export function Catches() {
 
         <BitingCard stats={water} />
 
-        {supabase && (
+        {hasServer && (
           <section className="card stack-sm community">
             <h2 className="viz-title">{t('communityTitle', { year: commYear })}</h2>
             {comm ? (

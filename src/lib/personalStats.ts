@@ -1,6 +1,6 @@
 // Personal statistics for the angler's own dashboard (the "Statistik" tab). Everything is computed
 // on the phone from the angler's own entries, so it works offline. Community numbers come from the
-// server (community_stats in supabase/schema.sql) and are only shown when enough anglers took part.
+// server (communityStats in server/data.mjs) and are only shown when enough anglers took part.
 import type { Catch, Trip } from './db';
 
 export const hoursOf = (t: Trip) =>

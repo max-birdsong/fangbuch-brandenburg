@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { go, useLang } from '../app';
 import { TopBar } from '../components/ui';
-import { hasSession, sendLoginCode, verifyLoginCode } from '../lib/auth';
+import { errorCode, hasSession, sendLoginCode, verifyLoginCode } from '../lib/auth';
 
 export function SignIn() {
   const { t } = useLang();
@@ -18,7 +18,15 @@ export function SignIn() {
       await fn();
     } catch (e) {
       console.warn(e);
-      setErr(navigator.onLine ? t('errorGeneric') : t('errorOffline'));
+      const code = errorCode(e);
+      setErr(
+        !navigator.onLine ? t('errorOffline')
+          : code === 'wait_a_minute' ? t('errorWait')
+          : code === 'wrong_code' ? t('errorWrongCode')
+          : code === 'code_expired' || code === 'too_many_attempts' ? t('errorCodeExpired')
+          : code === 'server_busy' || code === 'too_many_requests' ? t('errorBusy')
+          : t('errorGeneric')
+      );
     } finally {
       setBusy(false);
     }

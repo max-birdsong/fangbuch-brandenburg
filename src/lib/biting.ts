@@ -1,9 +1,9 @@
 // "What's biting": catch rates per water and month, pooled from all participants (water_stats in
-// supabase/schema.sql; only water-months with at least 5 anglers). Demo mode shows made-up numbers.
+// server/data.mjs; only water-months with at least 5 anglers). Demo mode shows made-up numbers.
 import { useEffect, useState } from 'react';
 import { getKV, setKV } from './db';
 import { useOnline } from './hooks';
-import { isDemo, supabase } from './supabase';
+import { api, getSession, isDemo } from './api';
 
 export interface WaterMonth {
   waterId: string; // a water id, or 'oder' for all Oder sections together
@@ -52,13 +52,13 @@ export function useWaterStats(year = new Date().getFullYear()): WaterStats | nul
     }
     const key = `waterStats:${year}`;
     void getKV<WaterStats | null>(key, null).then((s) => live && setStats((cur) => cur ?? s));
-    if (supabase && online) {
-      void supabase.rpc('water_stats', { season: year }).then(({ data, error }) => {
-        if (!live || error || !Array.isArray(data)) return;
+    if (getSession() && online) {
+      api<WaterMonth[]>('GET', `stats/waters?season=${year}`).then((data) => {
+        if (!live || !Array.isArray(data)) return;
         const s: WaterStats = { rows: (data as WaterMonth[]).map((r) => ({ ...r, hours: Number(r.hours), fish: Number(r.fish) })), example: false, fetchedAt: Date.now() };
         setStats(s);
         void setKV(key, s);
-      });
+      }).catch(() => {});
     }
     return () => { live = false; };
   }, [year, online]);
