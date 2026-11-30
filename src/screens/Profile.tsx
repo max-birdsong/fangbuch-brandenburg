@@ -7,7 +7,7 @@ import { CLUB_STATUS, COUNTRIES, LICENSES, METHODS, PLATFORMS, SPECIES, label } 
 import { db } from '../lib/db';
 import { deleteAccount, signOut, useSession } from '../lib/auth';
 import { useProfile, usePending, useSurvey, useSyncState } from '../lib/hooks';
-import { isDemo } from '../lib/supabase';
+import { isDemo } from '../lib/api';
 import { syncNow } from '../lib/sync';
 import { downloadText, toCSV } from '../lib/util';
 
@@ -23,7 +23,6 @@ export function Profile() {
   if (profile === undefined) return <main className="screen with-nav" />;
 
   const email = session?.user.email || null;
-  const isAnon = !!session?.user.is_anonymous;
 
   const exportCsv = async () => {
     const trips = (await db.trips.toArray()).filter((x) => !x.deleted);
@@ -101,12 +100,12 @@ export function Profile() {
         {!isDemo && (
           <div className="card stack-sm">
             <span className="strong">{t('account')}</span>
-            {email && !isAnon ? (
+            {email ? (
               <span className="muted small">{t('accountLinked', { email })}</span>
             ) : (
               <>
-                <span className="muted small">{t('accountAnon')}</span>
-                <a className="btn primary" href="#/secure">{t('secureAccount')}</a>
+                <span className="muted small">{t('signedOutNote')}</span>
+                <a className="btn primary" href="#/signin">{t('signInAgain')}</a>
               </>
             )}
             <button className="btn secondary" disabled={sync.running} onClick={() => void syncNow()}>
@@ -134,7 +133,7 @@ export function Profile() {
           <FundingLogos />
         </div>
 
-        {!isDemo && session && !isAnon && <button className="btn secondary" onClick={() => void doSignOut()}>{t('signOut')}</button>}
+        {!isDemo && session && <button className="btn secondary" onClick={() => void doSignOut()}>{t('signOut')}</button>}
         <button className="btn danger-outline" onClick={() => void doDelete()}>{t('deleteAccount')}</button>
         {err && <p className="error" role="alert">{err}</p>}
       </div>

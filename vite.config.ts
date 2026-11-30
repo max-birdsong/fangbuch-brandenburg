@@ -10,6 +10,8 @@ const version = JSON.parse(readFileSync(new URL('./package.json', import.meta.ur
 
 export default defineConfig({
   base,
+  // `npm run dev` talks to a local server started with `npm run server` (port 8787 in .env).
+  server: { proxy: { '/api': 'http://localhost:8787' } },
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),

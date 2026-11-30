@@ -5,7 +5,8 @@ import { InstallCard } from '../components/InstallCard';
 import { useCatches, useKV, usePending, useSurvey, useSyncState, useTrips, summarize } from '../lib/hooks';
 import { SURVEY } from '../data/survey';
 import { setKV } from '../lib/db';
-import { isDemo } from '../lib/supabase';
+import { isDemo } from '../lib/api';
+import { useSession } from '../lib/auth';
 import { BitingCard } from '../components/BitingCard';
 import { useWaterStats } from '../lib/biting';
 
@@ -15,6 +16,7 @@ export function Home() {
   const catches = useCatches();
   const pending = usePending();
   const sync = useSyncState();
+  const signedIn = !!useSession().session;
   const survey = useSurvey();
   const snoozedUntil = useKV<number>('surveySnoozedUntil', 0);
   const water = useWaterStats();
@@ -67,8 +69,15 @@ export function Home() {
           <TripCard key={tr.id} trip={tr} catches={byTrip(tr.id)} />
         ))}
 
+        {!isDemo && !signedIn && (
+          <a className="card stack-xs" href="#/signin">
+            <span className="small">{t('signedOutNote')}</span>
+            <span className="teal small strong">{t('signInAgain')}</span>
+          </a>
+        )}
+
         <p className="sync-line" aria-live="polite">
-          {isDemo ? t('demoMode') : sync.running ? t('syncing') : pending > 0 ? t('syncPending', { n: pending }) : t('syncOk')}
+          {isDemo ? t('demoMode') : !signedIn ? t('syncPending', { n: pending }) : sync.running ? t('syncing') : pending > 0 ? t('syncPending', { n: pending }) : t('syncOk')}
         </p>
       </div>
       <BottomNav active="home" />

@@ -1,4 +1,7 @@
-name: Deploy to GitHub Pages
+name: Deploy demo to GitHub Pages
+
+# The public demo: the app without a server (VITE_DEMO=1), data stays in the browser.
+# The real app runs on the Captura server, see docs/operations.md.
 
 on:
   push:
@@ -27,7 +30,7 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-          # Supabase URL and publishable key come from .env.production
+          VITE_DEMO: '1'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

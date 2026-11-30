@@ -1,8 +1,8 @@
 // Data for the research dashboard (#/admin).
-// Admins (listed in the `admins` table) get every angler's data from Supabase.
+// Admins (ADMIN_EMAILS on the server) get every angler's data from the server.
 // Everyone else, and demo mode, sees only the data on this device, so the page is safe to open.
 import { db, getKV, surveyKey, type Profile, type SurveyResponse } from './db';
-import { supabase } from './supabase';
+import { api, getSession, hasServer } from './api';
 import { SURVEY } from '../data/survey';
 
 export interface ATrip {
@@ -46,46 +46,33 @@ export interface AdminData {
 }
 
 export async function isAdmin(): Promise<boolean> {
-  if (!supabase) return false;
-  const { data: s } = await supabase.auth.getSession();
-  if (!s.session || s.session.user.is_anonymous) return false;
-  const { data, error } = await supabase.rpc('is_admin');
-  return !error && data === true;
-}
-
-/** Supabase returns at most 1000 rows per request: page through. */
-async function fetchAll<T>(table: string, columns: string, filter?: (q: any) => any): Promise<T[]> {
-  const out: T[] = [];
-  const page = 1000;
-  for (let from = 0; ; from += page) {
-    let q = supabase!.from(table).select(columns).range(from, from + page - 1);
-    if (filter) q = filter(q);
-    const { data, error } = await q;
-    if (error) throw error;
-    out.push(...((data ?? []) as T[]));
-    if (!data || data.length < page) break;
-  }
-  return out;
+  if (!hasServer || !getSession()) return false;
+  // Ask the server each time: who is an admin is set on the server (ADMIN_EMAILS).
+  const { user } = await api<{ user: { isAdmin: boolean } }>('GET', 'me');
+  return user.isAdmin;
 }
 
 async function loadAll(): Promise<AdminData> {
-  const [trips, catches, surveys, profiles] = await Promise.all([
-    fetchAll<any>('trips', 'id,user_id,water_id,water_name,started_at,ended_at,method,platform,satisfaction,logged_live', (q) => q.eq('deleted', false)),
-    fetchAll<any>('catches', 'trip_id,species,count,length_cm,kept', (q) => q.eq('deleted', false)),
-    fetchAll<any>('survey_responses', 'user_id,answers,completed_at', (q) => q.eq('survey_id', SURVEY.id)),
-    fetchAll<any>('profiles', 'id,home_country,home_postcode,club_status,years_fishing')
-  ]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const d = await api<{ trips: any[]; catches: any[]; surveys: any[]; profiles: any[] }>('GET', `admin/data?survey=${encodeURIComponent(SURVEY.id)}`);
   return {
     source: 'all',
-    trips: trips.map((r) => ({
+    trips: d.trips.map((r) => ({
       id: r.id, userId: r.user_id, waterId: r.water_id, waterName: r.water_name, startedAt: r.started_at,
       endedAt: r.ended_at, method: r.method, platform: r.platform, satisfaction: r.satisfaction, loggedLive: r.logged_live
     })),
-    catches: catches.map((r) => ({ tripId: r.trip_id, species: r.species, count: r.count, lengthCm: r.length_cm === null ? null : Number(r.length_cm), kept: r.kept })),
-    surveys: surveys.map((r) => ({ userId: r.user_id, answers: r.answers ?? {}, completedAt: r.completed_at })),
-    profiles: profiles.map((r) => ({ userId: r.id, homeCountry: r.home_country, homePostcode: r.home_postcode, clubStatus: r.club_status, yearsFishing: r.years_fishing })),
+    catches: d.catches.map((r) => ({ tripId: r.trip_id, species: r.species, count: r.count, lengthCm: r.length_cm, kept: r.kept })),
+    surveys: d.surveys.map((r) => ({ userId: r.user_id, answers: r.answers ?? {}, completedAt: r.completed_at })),
+    profiles: d.profiles.map((r) => ({ userId: r.id, homeCountry: r.home_country, homePostcode: r.home_postcode, clubStatus: r.club_status, yearsFishing: r.years_fishing })),
     loadedAt: new Date()
   };
+}
+
+/** Full research exports from the server (incl. the anonymous archive), as CSV text. */
+export async function adminExport(name: 'trips' | 'catches' | 'survey'): Promise<string> {
+  const res = await fetch(`${import.meta.env.BASE_URL}api/admin/export/${name}.csv`, { headers: { authorization: `Bearer ${getSession()?.token}` } });
+  if (!res.ok) throw new Error(`export failed (${res.status})`);
+  return res.text();
 }
 
 async function loadOwn(): Promise<AdminData> {

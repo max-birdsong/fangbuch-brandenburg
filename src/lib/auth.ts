@@ -1,93 +1,74 @@
-// Accounts: anglers sign up with their email address (link or code by email, no password) before
-// they start. The same step signs them in again on a new phone. Older test accounts may still be
-// anonymous; they can attach an email under Profile.
+// Accounts: anglers sign up with their email address (code or link by email, no password) before
+// they start. The same step signs them in again on a new phone.
 import { useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
-import { supabase } from './supabase';
+import { api, ApiError, getSession, hasServer, onSession, setSession, type Session } from './api';
 import { adoptSession, pullAll, syncNow } from './sync';
 import { wipeLocal } from './db';
 
 export function useSession() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [ready, setReady] = useState(!supabase);
-  useEffect(() => {
-    if (!supabase) return;
-    void supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setReady(true);
-    });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
-  }, []);
-  return { session, ready };
+  const [session, set] = useState<Session | null>(getSession());
+  useEffect(() => onSession(set), []);
+  return { session, ready: true };
 }
 
-/** Where links in Supabase emails send the angler back to: this app. */
-const appUrl = () => `${location.origin}${location.pathname}`;
+// The "claim" token from the last code request: lets this phone pick up its session after the
+// link in the email was opened in another browser.
+const CLAIM = 'captura-claim';
+
+async function started(s: Session) {
+  setSession(s);
+  await adoptSession(s.user.id);
+}
 
 export async function sendLoginCode(email: string) {
-  if (!supabase) throw new Error('demo');
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: appUrl() } });
-  if (error) throw error;
+  const { claim } = await api<{ claim: string }>('POST', 'auth/code', { email });
+  try { sessionStorage.setItem(CLAIM, claim); } catch { /* ignore */ }
 }
 
-export async function verifyLoginCode(email: string, token: string) {
-  if (!supabase) throw new Error('demo');
-  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
-  if (error) throw error;
-  if (data.user) await adoptSession(data.user.id);
+export async function verifyLoginCode(email: string, code: string) {
+  await started(await api<Session>('POST', 'auth/verify', { email, code }));
 }
 
-/** Attach an email to the current (anonymous) account. Supabase emails a code to confirm. */
-export async function linkEmail(email: string) {
-  if (!supabase) throw new Error('demo');
-  const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: appUrl() });
-  if (error) throw error;
+/** Called on start when the app was opened from the link in the email (?login=...). */
+export async function signInWithLink(token: string) {
+  await started(await api<Session>('POST', 'auth/link', { token }));
 }
 
-export async function verifyLinkCode(email: string, token: string) {
-  if (!supabase) throw new Error('demo');
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email_change' });
-  if (error) throw error;
-  await syncNow();
-}
-
-/**
- * After the angler tapped the confirmation link (possibly in another browser tab), refresh this
- * device's session and report whether the email is now confirmed on the account.
- */
-export async function checkEmailConfirmed(email: string): Promise<boolean> {
-  if (!supabase) return false;
-  await supabase.auth.refreshSession();
-  const { data } = await supabase.auth.getUser();
-  const ok = !!data.user && data.user.email?.toLowerCase() === email.toLowerCase();
-  if (ok) await syncNow();
-  return ok;
-}
-
-/** Signed in on this device (e.g. after tapping a login link)? Then adopt that account's data. */
+/** After "I tapped the link": signed in already (same browser), or pick up the session now. */
 export async function hasSession(): Promise<boolean> {
-  if (!supabase) return false;
-  const { data } = await supabase.auth.getSession();
-  if (data.session?.user && !data.session.user.is_anonymous) {
-    await adoptSession(data.session.user.id);
+  const s = getSession();
+  if (s) {
+    await adoptSession(s.user.id);
     return true;
   }
-  return false;
+  let claim: string | null = null;
+  try { claim = sessionStorage.getItem(CLAIM); } catch { /* ignore */ }
+  if (!claim) return false;
+  try {
+    await started(await api<Session>('POST', 'auth/claim', { claim }));
+    try { sessionStorage.removeItem(CLAIM); } catch { /* ignore */ }
+    return true;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 409) return false; // link not opened yet
+    throw e;
+  }
 }
+
+/** Error code from the server, for a friendlier message. */
+export const errorCode = (e: unknown) => (e instanceof ApiError ? e.code : null);
 
 export async function signOut() {
   await syncNow();
-  await supabase?.auth.signOut();
+  if (hasServer && getSession()) await api('POST', 'auth/signout').catch(() => {});
+  setSession(null);
   await wipeLocal();
 }
 
 export async function deleteAccount() {
-  if (supabase) {
-    const { error } = await supabase.rpc('delete_my_account');
-    if (error) throw error;
-    await supabase.auth.signOut();
-  }
+  // Signed out: the account on the server can't be reached, so don't pretend it was deleted.
+  if (hasServer && !getSession()) throw new ApiError(401, 'not_signed_in');
+  if (hasServer) await api('DELETE', 'me');
+  setSession(null);
   await wipeLocal();
 }
 

@@ -1,5 +1,5 @@
 // Local, offline-first storage (IndexedDB via Dexie). Everything is written here first and
-// synced to Supabase in the background (see sync.ts). `dirty = 1` marks rows not yet uploaded.
+// synced to the Captura server in the background (see sync.ts). `dirty = 1` marks rows not yet uploaded.
 import Dexie, { type Table } from 'dexie';
 import type { Lang } from '../data/catalog';
 import { uuid } from './util';

@@ -1,0 +1,19 @@
+# Run the Captura container on your own computer, exactly as it runs on Sliplane:
+#   cp deploy/.env.example deploy/.env      (fill in, see the comments in that file)
+#   docker compose -f deploy/docker-compose.yml up --build
+# App at http://localhost:8080. Without SMTP_HOST, sign-in codes appear in this window.
+
+name: captura
+
+services:
+  app:
+    build: ..
+    env_file: .env
+    environment:
+      NODE_ENV: development   # allows http://localhost and no email server for testing
+    ports: ["8080:8080"]
+    volumes:
+      - captura-data:/data
+
+volumes:
+  captura-data:

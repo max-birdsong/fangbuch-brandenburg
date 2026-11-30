@@ -6,7 +6,8 @@ import { loadAdminData, type AdminData } from '../lib/admin';
 import { exampleData } from '../lib/demoData';
 import { byWater, bySpecies, hoursOf, kpis, retention, surveyMotives, surveyScales, surveyWide, weekly } from '../lib/stats';
 import { downloadText, toCSV } from '../lib/util';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
+import { adminExport } from '../lib/admin';
 
 /** Research dashboard. Admins see all anglers; everyone else only this device's data. */
 export function Admin() {
@@ -76,8 +77,8 @@ export function Admin() {
   const exportSurvey = () => downloadText('fangbuch-umfrage.csv', toCSV(surveyWide(data)));
   // Email addresses of anglers who agreed to be contacted (admins only, checked on the server).
   const exportContacts = async () => {
-    const { data: rows, error } = (await supabase?.rpc('admin_contact_list')) ?? { data: null, error: new Error('demo') };
-    if (error || !rows) return setErr(L('Kontaktliste konnte nicht geladen werden.', 'Could not load the contact list.'));
+    const rows = await api<{ email: string; lang: string; contact_optins: string[] }[]>('GET', 'admin/contacts').catch(() => null);
+    if (!rows) return setErr(L('Kontaktliste konnte nicht geladen werden.', 'Could not load the contact list.'));
     downloadText('kontakte-optin.csv', toCSV((rows as { email: string; lang: string; contact_optins: string[] }[]).map((r) => ({
       email: r.email, sprache: r.lang, ergebnisse: r.contact_optins.includes('results') ? 1 : 0, studien: r.contact_optins.includes('studies') ? 1 : 0
     }))));
@@ -221,6 +222,19 @@ export function Admin() {
             <button className="btn secondary small" onClick={exportSurvey}>{L('Umfrage', 'Survey')}</button>
             {data.source === 'all' && <button className="btn secondary small" onClick={() => void exportContacts()}>{L('Kontaktliste (Opt-ins)', 'Contact list (opt-ins)')}</button>}
           </div>
+          {data.source === 'all' && <>
+            <p className="muted small">{L('Vollständige Exporte für die Auswertung, mit allen Feldern und den anonym archivierten Daten gelöschter Konten:', 'Full exports for analysis, with all fields and the anonymously archived data of deleted accounts:')}</p>
+            <div className="row gap wrap">
+              {(['trips', 'catches', 'survey'] as const).map((n) => (
+                <button key={n} className="btn secondary small" onClick={() => void adminExport(n).then(
+                  (csv) => downloadText(`captura-${n}-${new Date().toISOString().slice(0, 10)}.csv`, csv),
+                  () => setErr(L('Export fehlgeschlagen.', 'Export failed.'))
+                )}>
+                  {n === 'trips' ? L('Alle Angeltage', 'All fishing days') : n === 'catches' ? L('Alle Fänge', 'All catches') : L('Umfrage (lang)', 'Survey (long)')}
+                </button>
+              ))}
+            </div>
+          </>}
         </section>}
       </div>
     </main>
