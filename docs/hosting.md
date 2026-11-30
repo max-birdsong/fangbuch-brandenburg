@@ -47,13 +47,15 @@ from Sliplane goes through IfB's procurement request.
 
 ## Timeline to 1 May
 
-| When | What | Who |
-|---|---|---|
-| December | Pick the name and the web address (own domain, IfB or project site); order the server; ask Julia for the Interreg logo files | Team, Hendrik, Julia |
-| December | Privacy text and retention period to the data protection officer (Erik) | Max |
-| January | Sliplane set up (operations.md), mail sender working, backups and restore test passing, app running at the new address | Max, Hendrik |
-| January | Polish texts checked by a native speaker (Ania); species list and size limits checked by a fish biologist | Ania, Thilo |
-| February | Internal test with IfB staff and 5 to 10 friendly anglers on both sides of the Oder | Team |
-| March | Fixes from the test; recruitment material (flyer with QR code) in German and Polish; Polish partners (UPWr, PZW) lined up | Team, Julia, Krzysztof |
-| April | Final check, backups tested, recruitment starts | Team |
-| 1 May | Launch | |
+Fixed so far: **launch on 1 May**, and Max is away from mid-January to mid-February. Everything
+else is a rough order of steps, not agreed dates.
+
+- **Before mid-January:** hosting approved (Vergabevermerk), Sliplane set up (operations.md), mail
+  sender working, backups and restore test passing, app running at its web address.
+- **Before launch, dates to agree:**
+  - name and web address
+  - privacy text and retention period to the data protection officer (Erik)
+  - Interreg logo files (Julia)
+  - Polish texts checked by a native speaker; species list and size limits checked by a fish biologist
+  - a test with IfB staff and a few anglers on both sides of the Oder, then fixes
+  - recruitment material in German and Polish; Polish partners lined up
