@@ -1,4 +1,4 @@
-/** Captura mark: a zander on a measuring scale (same drawing as public/icons/icon.svg). */
+/** CatchCounter mark: a zander on a measuring scale (same drawing as public/icons/icon.svg). */
 export function Mark({ size = 64 }: { size?: number }) {
   return (
     <svg className="mark" width={size} height={size} viewBox="0 0 88 88" aria-hidden="true">

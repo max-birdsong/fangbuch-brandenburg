@@ -19,9 +19,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg'],
       manifest: {
-        name: 'Captura · Fangbuch',
-        short_name: 'Captura',
-        description: 'Dein persönliches Fangbuch für Brandenburg und Westpolen',
+        name: 'CatchCounter · Fangbuch für Referenzangler:innen',
+        short_name: 'CatchCounter',
+        description: 'Das Fangbuch für Referenzangler:innen in Brandenburg und Westpolen',
         lang: 'de',
         theme_color: '#0E3B45',
         background_color: '#0E3B45',
