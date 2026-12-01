@@ -204,7 +204,7 @@ input.invalid { border-color: var(--danger); }
 /* Welcome */
 .welcome { background: var(--teal); color: #fff; padding: 16px 26px calc(32px + var(--safe-b)); justify-content: space-between; gap: 24px; }
 .welcome-top { display: flex; flex-direction: column; gap: 16px; }
-.display { font-size: clamp(28px, 9vw, 46px); line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; min-width: 0; overflow-wrap: anywhere; }
+.display { font-size: clamp(26px, 8vw, 40px); line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; min-width: 0; overflow-wrap: anywhere; }
 .lead { font-size: 18px; color: var(--teal-pale); }
 .waves { width: 100%; height: 110px; }
 .brand { display: flex; align-items: center; gap: 16px; }
