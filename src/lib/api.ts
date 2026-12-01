@@ -1,4 +1,4 @@
-// Talking to the Captura server (server/ in this repository), which lives at the same address
+// Talking to the CatchCounter server (server/ in this repository), which lives at the same address
 // as the app. The session token from signing in is kept on the phone (localStorage).
 import { trySession } from './demo';
 

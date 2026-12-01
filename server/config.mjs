@@ -24,7 +24,7 @@ export function loadConfig(env = process.env) {
       user: env.SMTP_USER || '',
       pass: env.SMTP_PASS || '',
       from: env.SMTP_FROM || 'captura@example.org',
-      fromName: env.SMTP_SENDER_NAME || 'Captura (IfB)'
+      fromName: env.SMTP_SENDER_NAME || 'CatchCounter (IfB)'
     },
     emailsPerHour: int(env.EMAIL_RATE_LIMIT_PER_HOUR, 300),
     backup: {

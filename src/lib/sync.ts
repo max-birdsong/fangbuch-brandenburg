@@ -1,4 +1,4 @@
-// Background sync between the local database and the Captura server.
+// Background sync between the local database and the CatchCounter server.
 // Push: upload everything with dirty = 1 in one request (the server saves all of it or nothing).
 // Pull: after signing in on a new device, download the angler's existing entries.
 import { db, getKV, setKV, surveyKey, wipeLocal, type Catch, type Profile, type SurveyResponse, type Trip } from './db';

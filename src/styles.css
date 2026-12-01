@@ -204,7 +204,7 @@ input.invalid { border-color: var(--danger); }
 /* Welcome */
 .welcome { background: var(--teal); color: #fff; padding: 16px 26px calc(32px + var(--safe-b)); justify-content: space-between; gap: 24px; }
 .welcome-top { display: flex; flex-direction: column; gap: 16px; }
-.display { font-size: 46px; line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; }
+.display { font-size: clamp(28px, 9vw, 46px); line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; min-width: 0; overflow-wrap: anywhere; }
 .lead { font-size: 18px; color: var(--teal-pale); }
 .waves { width: 100%; height: 110px; }
 .brand { display: flex; align-items: center; gap: 16px; }
@@ -314,7 +314,7 @@ a.tile { display: flex; align-items: center; justify-content: center; text-decor
 input.fish-len { width: 120px; }
 
 /* Optional second line under the app name on the start screen */
-.display-sub { display: block; font-size: 0.5em; line-height: 1.15; margin-top: 6px; opacity: 0.85; }
+.display-sub { display: block; font-size: clamp(16px, 5vw, 20px); line-height: 1.15; margin-top: 6px; opacity: 0.85; letter-spacing: 0; overflow-wrap: normal; hyphens: manual; }
 
 /* Restored draft of a new fishing day */
 .draft-note { background: #FFF4E5; border: 1px solid #F0C78A; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 600; align-items: center; }
