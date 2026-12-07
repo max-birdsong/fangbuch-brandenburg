@@ -1,4 +1,4 @@
-// Tests for the CatchCounter server. Run with: npm test
+// Tests for the ScienceAngler server. Run with: npm test
 // Each test file starts a real server on a free port with a fresh database in a temp folder.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ const outbox = [];
 before(async () => {
   dir = mkdtempSync(join(tmpdir(), 'captura-test-'));
   mkdirSync(join(dir, 'dist', 'assets'), { recursive: true });
-  writeFileSync(join(dir, 'dist', 'index.html'), '<!doctype html><title>CatchCounter</title>' + 'x'.repeat(2000));
+  writeFileSync(join(dir, 'dist', 'index.html'), '<!doctype html><title>ScienceAngler</title>' + 'x'.repeat(2000));
   writeFileSync(join(dir, 'dist', 'assets', 'app-abc123.js'), 'console.log(1)');
   cfg = loadConfig({
     DATA_DIR: join(dir, 'data'), STATIC_DIR: join(dir, 'dist'), APP_URL: 'https://captura.test',
@@ -86,7 +86,7 @@ test('sign in with the emailed code; email is case-insensitive', async () => {
   assert.equal(s.user.email, 'angler.one@example.org');
   assert.equal(s.user.isAdmin, false);
   const mail = lastMail('angler.one@example.org');
-  assert.match(mail.subject, /CatchCounter/);
+  assert.match(mail.subject, /ScienceAngler/);
   assert.match(mail.subject, /Anmeldelink/, 'German by default');
   assert.ok(mail.text.indexOf('?login=') < mail.text.indexOf(codeOf('angler.one@example.org')), 'link comes before the code');
   assert.ok(mail.text.includes('https://captura.test/?login='));
@@ -317,7 +317,7 @@ test('serves the app with the right caching, and the health check', async () => 
   const home = await fetch(base + '/', { headers: { 'accept-encoding': 'gzip' } });
   assert.equal(home.status, 200);
   assert.equal(home.headers.get('cache-control'), 'no-cache');
-  assert.match(await home.text(), /CatchCounter/);
+  assert.match(await home.text(), /ScienceAngler/);
   const asset = await fetch(base + '/assets/app-abc123.js');
   assert.match(asset.headers.get('cache-control'), /immutable/);
   assert.equal((await fetch(base + '/missing.png')).status, 404);

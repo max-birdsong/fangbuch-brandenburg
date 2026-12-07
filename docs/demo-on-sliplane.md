@@ -1,6 +1,6 @@
 # A demo on Sliplane (free, 48 hours)
 
-To show CatchCounter to colleagues before hosting is bought. Sliplane gives one free **demo
+To show ScienceAngler to colleagues before hosting is bought. Sliplane gives one free **demo
 server** without a payment method. It is deleted **48 hours after you create it**, with all data,
 so create it the day before or the morning of the demo.
 

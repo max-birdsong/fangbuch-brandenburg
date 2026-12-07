@@ -34,8 +34,8 @@ export function Saved({ tripId }: { tripId: string }) {
       <div className="content stack">
         <div className="saved-head">
           <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
-            <circle cx="28" cy="28" r="28" fill="#DCEDEF" />
-            <path d="M17 29l7 7 15-16" fill="none" stroke="#1F7A8C" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="28" cy="28" r="28" fill="#E4ECF7" />
+            <path d="M17 29l7 7 15-16" fill="none" stroke="#2E6BB3" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <h1>{t('savedTitle')}</h1>
           <p className="saved-no">{t('savedDayNo', { n: h.dayNo, year: h.year })}</p>

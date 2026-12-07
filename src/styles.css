@@ -1,18 +1,19 @@
 :root {
-  /* Design direction A: deep water, river, one warm signal colour (see the design canvas). */
-  --teal: #0E3B45;        /* Deep water: headers, primary buttons, selected states */
-  --teal-dark: #08262E;
-  --teal-mid: #1F7A8C;    /* River: links, charts, progress */
-  --teal-light: #9CCBD3;  /* text on deep water */
-  --teal-pale: #DCEDEF;   /* Shallows: highlights */
-  --tile: #14505C;        /* tiles on deep water */
-  --accent: #E9A23B;      /* Signal: the main action only */
-  --accent-ink: #1B1405;
-  --ink: #0E2A33;
-  --muted: #4A6A72;       /* Slate */
-  --line: #D5E0E2;
-  --line-strong: #C9D6D8;
-  --bg: #F3F6F6;          /* Mist */
+  /* ScienceAngler: field-science navy, instrument blue for data, one high-visibility orange signal.
+     (Variable names are older than the palette: --teal is the navy.) */
+  --teal: #15233F;        /* Field navy: headers, primary buttons, selected states */
+  --teal-dark: #0C1629;
+  --teal-mid: #2E6BB3;    /* Instrument blue: links, charts, progress */
+  --teal-light: #AFC3E3;  /* text on navy */
+  --teal-pale: #E4ECF7;   /* highlights */
+  --tile: #22345A;        /* tiles on navy */
+  --accent: #FF7A1F;      /* High-vis orange: the main action only */
+  --accent-ink: #1F0E02;
+  --ink: #121C30;
+  --muted: #56637A;       
+  --line: #DCE2EC;
+  --line-strong: #CDD5E2;
+  --bg: #F4F6FA;          
   --card: #FFFFFF;
   --green: #2F6B3A;
   --green-bg: #E6EFE7;
@@ -99,7 +100,7 @@ button, input, select { font: inherit; color: inherit; }
 .btn.primary { background: var(--teal); color: #fff; }
 .btn.accent { background: var(--accent); color: var(--accent-ink); }
 .btn.secondary { background: var(--card); border-color: var(--line-strong); color: var(--ink); }
-.btn.ghost-light { background: transparent; border-color: #5FA8B3; color: #fff; }
+.btn.ghost-light { background: transparent; border-color: #6E95CF; color: #fff; }
 .btn.danger { background: var(--danger); color: #fff; }
 .btn.danger-outline { background: var(--card); border-color: #E2C2BC; color: var(--danger); }
 .btn.banner { justify-content: space-between; padding: 12px 16px; font-size: 16px; }
@@ -202,7 +203,7 @@ input.invalid { border-color: var(--danger); }
 .bottomnav a.on .bar { background: var(--teal); }
 
 /* Welcome */
-.welcome { background: var(--teal); color: #fff; padding: 16px 26px calc(32px + var(--safe-b)); justify-content: space-between; gap: 24px; }
+.welcome { background-color: var(--teal); background-image: linear-gradient(rgba(175,195,227,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(175,195,227,.07) 1px, transparent 1px); background-size: 24px 24px; color: #fff; padding: 16px 26px calc(32px + var(--safe-b)); justify-content: space-between; gap: 24px; }
 .welcome-top { display: flex; flex-direction: column; gap: 16px; }
 .display { font-size: clamp(26px, 8vw, 40px); line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; min-width: 0; overflow-wrap: anywhere; }
 .lead { font-size: 18px; color: var(--teal-pale); }
@@ -214,7 +215,7 @@ input.invalid { border-color: var(--danger); }
 .langswitch { display: inline-flex; gap: 6px; }
 .langswitch button { min-width: 50px; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--card); font-weight: 700; cursor: pointer; }
 .langswitch button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
-.langswitch.dark button { background: transparent; border-color: #5FA8B3; color: #fff; }
+.langswitch.dark button { background: transparent; border-color: #6E95CF; color: #fff; }
 .langswitch.dark button.on { background: #fff; color: var(--teal); border-color: #fff; }
 
 /* Modal */
@@ -243,10 +244,10 @@ input.invalid { border-color: var(--danger); }
 
 /* Dashboard */
 :root {
-  --viz-1: #1F7A8C;
-  --viz-2: #C8741A;
-  --viz-grid: #e3e8e8;
-  --viz-base: #9fb0b3;
+  --viz-1: #2E6BB3;
+  --viz-2: #E06A12;
+  --viz-grid: #E3E7EF;
+  --viz-base: #A3AEC0;
 }
 .wrap { flex-wrap: wrap; }
 .source-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
@@ -343,9 +344,9 @@ input.fish-len { width: 120px; }
 
 /* "Try without an account" demo */
 .try-link { background: none; border: 0; font: inherit; font-weight: 600; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.demo-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(6px + env(safe-area-inset-top)) 16px 6px; background: #E9A23B; color: #1B1405; font-size: 14px; font-weight: 600; }
-.demo-note { padding: 10px 12px; border-radius: 10px; background: #FBEBD0; color: #1B1405; }
-.demo-bar button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #1B1405; background: transparent; color: #1B1405; font: inherit; cursor: pointer; }
+.demo-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(6px + env(safe-area-inset-top)) 16px 6px; background: #FF7A1F; color: #1F0E02; font-size: 14px; font-weight: 600; }
+.demo-note { padding: 10px 12px; border-radius: 10px; background: #FBEBD0; color: #1F0E02; }
+.demo-bar button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #1F0E02; background: transparent; color: #1F0E02; font: inherit; cursor: pointer; }
 
 /* What's biting */
 .badge-example { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--teal-pale); color: var(--teal); font-size: 12px; font-weight: 700; }
@@ -395,7 +396,7 @@ input.fish-len, .length-input input { font-family: var(--mono); font-size: 20px;
 .code-form { padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .otp { width: 100%; box-sizing: border-box; text-align: center; font-family: var(--mono); font-size: 30px; font-weight: 500; letter-spacing: 0.45em; padding: 12px 0 12px 0.45em; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--bg); color: var(--ink); }
 .otp:focus { outline: none; border-color: var(--teal-mid); background: #fff; }
-.otp::placeholder { color: #B5C4C7; letter-spacing: 0.45em; }
+.otp::placeholder { color: #B9C3D3; letter-spacing: 0.45em; }
 .inbox-help { align-items: center; text-align: center; }
 .inbox-help .link-btn:disabled { color: var(--muted); text-decoration: none; cursor: default; }
-.notice { padding: 12px 14px; border-radius: 12px; background: #FBEBD0; color: #1B1405; font-size: 15px; }
+.notice { padding: 12px 14px; border-radius: 12px; background: #FBEBD0; color: #1F0E02; font-size: 15px; }

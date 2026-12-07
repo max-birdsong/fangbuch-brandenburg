@@ -1,6 +1,6 @@
-# Running CatchCounter: operations guide
+# Running ScienceAngler: operations guide
 
-For whoever looks after the CatchCounter server, now or later. No prior knowledge of the project is
+For whoever looks after the ScienceAngler server, now or later. No prior knowledge of the project is
 assumed. If you only have five minutes, read **"If something is wrong"** and **"Restore a backup"**.
 
 ## What runs where
@@ -146,7 +146,7 @@ To test the container itself (needs Docker): `cp deploy/.env.example deploy/.env
 | Symptom | Look at | Usual cause |
 |---|---|---|
 | App does not load | Sliplane: deploy log, service log | A deploy failed: see the build log, fix, push again |
-| Service keeps restarting | Service log, first lines | A setting is missing ("CatchCounter cannot start: ...") |
+| Service keeps restarting | Service log, first lines | A setting is missing ("ScienceAngler cannot start: ...") |
 | No sign-in email arrives | Service log | SMTP settings wrong, or the email landed in spam |
 | "Please wait a minute" when signing in | | Normal if someone asks twice within a minute |
 | "Lots of people are signing up" | | Raise `EMAIL_RATE_LIMIT_PER_HOUR` (and check the email provider's limit) |

@@ -25,7 +25,7 @@ export function encrypt(plain, passphrase) {
 
 export function decrypt(file, passphrase) {
   if (!passphrase) throw new Error('BACKUP_PASSPHRASE is not set');
-  if (!file.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('not a CatchCounter backup file');
+  if (!file.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('not a ScienceAngler backup file');
   const salt = file.subarray(8, 24);
   const iv = file.subarray(24, 36);
   const d = createDecipheriv('aes-256-gcm', scryptSync(passphrase, salt, 32), iv);
