@@ -87,7 +87,8 @@ test('sign in with the emailed code; email is case-insensitive', async () => {
   assert.equal(s.user.isAdmin, false);
   const mail = lastMail('angler.one@example.org');
   assert.match(mail.subject, /CatchCounter/);
-  assert.match(mail.html, /Twój kod/);
+  assert.match(mail.html, /Zaloguj się do CatchCounter/);
+  assert.ok(mail.html.indexOf('?login=') < mail.html.indexOf(codeOf('angler.one@example.org')), 'link comes before the code');
   assert.ok(mail.text.includes('https://captura.test/?login='));
   const me = await call('GET', '/api/me', { token: s.token });
   assert.equal(me.json.user.email, 'angler.one@example.org');
