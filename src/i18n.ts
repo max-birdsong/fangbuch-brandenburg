@@ -41,10 +41,10 @@ const de = {
   savedDone: 'Fertig',
   savedStats: 'Meine Statistik',
 
-  signInTitle: 'Mit E-Mail anmelden',
-  signInIntro: 'Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link zum Anmelden, kein Passwort nötig. Neu hier? Damit legst du auch dein Konto an.',
+  signInTitle: 'Anmelden oder registrieren',
+  signInIntro: 'Gib deine E-Mail-Adresse ein. Wir schicken dir einen Anmeldelink, ganz ohne Passwort.',
   email: 'E-Mail-Adresse',
-  sendCode: 'E-Mail senden',
+  sendCode: 'Weiter',
   codeSent: 'Wir haben dir eine E-Mail an {email} geschickt. Tippe auf den Link darin und komm dann hierher zurück.',
   linkDone: 'Ich habe den Link bestätigt',
   notYetConfirmed: 'Noch nicht bestätigt. Hast du auf den Link in der E-Mail getippt?',
@@ -266,7 +266,19 @@ const de = {
     'Zweck: wissenschaftliche Auswertung zur Angelfischerei und zu Fischbeständen in Brandenburg und an der Oder. Ergebnisse werden nur zusammengefasst veröffentlicht, nie mit Namen oder E-Mail.',
     'Speicherdauer: Wenn du die App {years} Jahre lang nicht nutzt, löschen wir dein Konto automatisch, mit E-Mail-Adresse, Postleitzahl und Vereinsnamen. Deine Angeltage und Fänge bleiben danach nur anonym für die Forschung erhalten, ohne jeden Bezug zu dir.',
     'Deine Rechte: Du kannst deine Daten jederzeit in der App herunterladen und dein Konto mit allen Daten löschen. Dann löschen wir alles, auch die Angeltage und Fänge. Externer Datenschutzbeauftragter: dabag technology GmbH, datenschutz@dabag.de.'
-  ].join('\n\n')
+  ].join('\n\n'),
+  sending: 'Wird gesendet …',
+  inboxTitle: 'Schau in dein Postfach',
+  inboxText1: 'Wir haben einen Anmeldelink an',
+  inboxText2: 'geschickt. Tippe auf den Link, dann geht es hier von selbst weiter.',
+  inboxWaiting: 'Warte auf deine Bestätigung …',
+  codeLabel: 'Oder gib den 6-stelligen Code aus der E-Mail ein',
+  inboxSpam: 'Keine E-Mail da? Schau im Spam-Ordner nach.',
+  resend: 'Erneut senden',
+  resendIn: 'Erneut senden in {s} s',
+  otherEmail: 'Andere E-Mail-Adresse',
+  demoInboxTitle: 'Testversion: Code ist eingetragen',
+  linkFailed: 'Dieser Anmeldelink ist abgelaufen oder wurde schon benutzt. Gib deine E-Mail-Adresse ein, dann bekommst du einen neuen.',
 };
 
 export type StringKey = keyof typeof de;
@@ -312,10 +324,10 @@ const en: Record<StringKey, string> = {
   savedDone: 'Done',
   savedStats: 'My stats',
 
-  signInTitle: 'Sign in with email',
-  signInIntro: 'Enter your email address. We will send you a sign-in link, no password needed. New here? This also creates your account.',
+  signInTitle: 'Sign in or sign up',
+  signInIntro: 'Enter your email address. We will send you a sign-in link, no password needed.',
   email: 'Email address',
-  sendCode: 'Send email',
+  sendCode: 'Continue',
   codeSent: 'We sent an email to {email}. Tap the link in it, then come back here.',
   linkDone: 'I tapped the link',
   notYetConfirmed: 'Not confirmed yet. Did you tap the link in the email?',
@@ -537,7 +549,19 @@ const en: Record<StringKey, string> = {
     'Purpose: scientific analysis of recreational fishing and fish stocks in Brandenburg and on the Oder. Results are only published in aggregate, never with names or emails.',
     'Storage period: if you do not use the app for {years} years, we delete your account automatically, including your email address, postcode and club name. Your fishing days and catches are then kept only in anonymous form for research, with no link to you.',
     'Your rights: you can download your data in the app at any time and delete your account with all data. Then we delete everything, including your fishing days and catches. External data protection officer: dabag technology GmbH, datenschutz@dabag.de.'
-  ].join('\n\n')
+  ].join('\n\n'),
+  sending: 'Sending …',
+  inboxTitle: 'Check your inbox',
+  inboxText1: 'We sent a sign-in link to',
+  inboxText2: 'Tap the link and this screen will continue by itself.',
+  inboxWaiting: 'Waiting for you to confirm …',
+  codeLabel: 'Or enter the 6-digit code from the email',
+  inboxSpam: 'No email? Check your spam folder.',
+  resend: 'Send again',
+  resendIn: 'Send again in {s} s',
+  otherEmail: 'Use a different email',
+  demoInboxTitle: 'Test version: code filled in',
+  linkFailed: 'This sign-in link has expired or was already used. Enter your email address to get a new one.',
 };
 
 // Polish: draft translation, to be checked by a native speaker (Ania?) before Polish anglers use it.
@@ -583,10 +607,10 @@ const pl: Record<StringKey, string> = {
   savedDone: 'Gotowe',
   savedStats: 'Moje statystyki',
 
-  signInTitle: 'Zaloguj się e-mailem',
-  signInIntro: 'Podaj swój adres e-mail. Wyślemy Ci link do logowania, bez hasła. Jesteś tu pierwszy raz? W ten sposób założysz też konto.',
+  signInTitle: 'Zaloguj się lub zarejestruj',
+  signInIntro: 'Wpisz swój adres e-mail. Wyślemy Ci link do logowania, bez hasła.',
   email: 'Adres e-mail',
-  sendCode: 'Wyślij e-mail',
+  sendCode: 'Dalej',
   codeSent: 'Wysłaliśmy wiadomość na adres {email}. Kliknij link w wiadomości i wróć tutaj.',
   linkDone: 'Potwierdziłem(-am) link',
   notYetConfirmed: 'Jeszcze niepotwierdzone. Czy kliknąłeś(-ęłaś) link w wiadomości?',
@@ -807,7 +831,19 @@ const pl: Record<StringKey, string> = {
     'Cel: naukowa analiza wędkarstwa i rybostanu w regionie Odry. Wyniki publikujemy wyłącznie w formie zbiorczej, nigdy z imieniem i nazwiskiem ani adresem e-mail.',
     'Okres przechowywania: jeśli przez {years} lata nie korzystasz z aplikacji, automatycznie usuwamy Twoje konto wraz z adresem e-mail, kodem pocztowym i nazwą koła. Twoje dni na rybach i połowy pozostają potem wyłącznie w formie anonimowej do celów badawczych, bez żadnego powiązania z Tobą.',
     'Twoje prawa: w każdej chwili możesz pobrać swoje dane w aplikacji i usunąć konto ze wszystkimi danymi. Wtedy usuwamy wszystko, także dni na rybach i połowy. Zewnętrzny inspektor ochrony danych: dabag technology GmbH, datenschutz@dabag.de.'
-  ].join('\n\n')
+  ].join('\n\n'),
+  sending: 'Wysyłanie …',
+  inboxTitle: 'Sprawdź skrzynkę odbiorczą',
+  inboxText1: 'Wysłaliśmy link do logowania na adres',
+  inboxText2: 'Kliknij link, a ten ekran przejdzie dalej sam.',
+  inboxWaiting: 'Czekamy na potwierdzenie …',
+  codeLabel: 'Albo wpisz 6-cyfrowy kod z e-maila',
+  inboxSpam: 'Brak e-maila? Sprawdź folder spam.',
+  resend: 'Wyślij ponownie',
+  resendIn: 'Wyślij ponownie za {s} s',
+  otherEmail: 'Użyj innego adresu e-mail',
+  demoInboxTitle: 'Wersja testowa: kod jest wpisany',
+  linkFailed: 'Ten link do logowania wygasł lub został już użyty. Wpisz swój adres e-mail, aby otrzymać nowy.',
 };
 
 const dicts: Record<Lang, Record<StringKey, string>> = { de, en, pl };

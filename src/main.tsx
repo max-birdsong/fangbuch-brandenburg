@@ -13,7 +13,7 @@ import { signInWithLink, useSession } from './lib/auth';
 import { useProfile } from './lib/hooks';
 import { adoptSession, startAutoSync } from './lib/sync';
 import { loadWaters } from './lib/waters';
-import { checkDemoServer, hasServer, isDemo, isDemoServer, isTryMode } from './lib/api';
+import { checkDemoServer, getSession, hasServer, isDemo, isDemoServer, isTryMode } from './lib/api';
 import { exitDemo } from './lib/demo';
 import { seedDemo } from './lib/demoSeed';
 import { Welcome } from './screens/Welcome';
@@ -93,7 +93,15 @@ function Router() {
 const loginToken = new URLSearchParams(location.search).get('login');
 if (loginToken) {
   history.replaceState(null, '', `${location.pathname}#/`);
-  if (hasServer) void signInWithLink(loginToken).catch((e) => console.warn('Sign-in link not valid', e)).finally(() => dispatchEvent(new HashChangeEvent('hashchange')));
+  if (hasServer) void signInWithLink(loginToken)
+    .catch((e) => {
+      console.warn('Sign-in link not valid', e);
+      // Not signed in by an old or used link: say so on the sign-in screen instead of silently
+      // showing the start screen.
+      try { sessionStorage.setItem('captura-link-failed', '1'); } catch { /* ignore */ }
+      if (!getSession()) history.replaceState(null, '', `${location.pathname}#/signin`);
+    })
+    .finally(() => dispatchEvent(new HashChangeEvent('hashchange')));
 }
 
 registerSW({ immediate: true });
