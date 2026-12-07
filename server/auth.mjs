@@ -55,6 +55,8 @@ export function createAuth({ db, cfg, sendMail }) {
     db.prepare(`insert into login_requests (id, email, code_hash, link_hash, claim_hash, created_at, expires_at)
                 values (?, ?, ?, ?, ?, ?, ?)`)
       .run(randomUUID(), email, hash(code), hash(link), hash(claim), created, new Date(Date.now() + CODE_TTL_MIN * 60_000).toISOString());
+    // Demo server: the code is shown in the app, nothing is emailed.
+    if (cfg.demo) return { claim, demoCode: code };
     await sendMail({ to: email, ...signInEmail({ code, link: `${cfg.appUrl}/?login=${link}` }) });
     return { claim };
   }

@@ -83,7 +83,7 @@ export function Catches() {
           <>
             <dl className="kpis">
               <div><dt>{t('statDays')}</dt><dd>{nf(st.days)}</dd></div>
-              <div><dt>{t('statHours')}</dt><dd>{nf(st.hours)}</dd></div>
+              <div><dt>{t('statHours')}</dt><dd>{nf(st.hours, st.hours < 100 ? 1 : 0)}</dd></div>
               <div><dt>{t('statFish')}</dt><dd>{nf(st.fish)}</dd></div>
               <div><dt>{t('statPerHour')}</dt><dd>{st.perHour === null ? '–' : nf(st.perHour, 2)}</dd></div>
               <div><dt>{t('statSpecies')}</dt><dd>{nf(st.speciesCount)}</dd></div>

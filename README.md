@@ -84,6 +84,8 @@ This calls the public Overpass API and takes a few minutes. Review the result be
 
 **The real app:** one container on Sliplane, see [docs/operations.md](docs/operations.md). Merging to `main` redeploys it.
 
+**Demo on Sliplane (free for 48 hours, sign-in without email):** see [docs/demo-on-sliplane.md](docs/demo-on-sliplane.md).
+
 **Public demo (no server, no real data):** `.github/workflows/deploy.yml` publishes a build with `VITE_DEMO=1` to GitHub Pages on every push to `main`. Data stays in the visitor's browser.
 
 The app must be served over HTTPS for GPS and offline mode.

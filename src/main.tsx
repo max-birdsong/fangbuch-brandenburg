@@ -1,4 +1,4 @@
-import { StrictMode, useEffect } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
@@ -13,7 +13,7 @@ import { signInWithLink, useSession } from './lib/auth';
 import { useProfile } from './lib/hooks';
 import { adoptSession, startAutoSync } from './lib/sync';
 import { loadWaters } from './lib/waters';
-import { hasServer, isDemo, isTryMode } from './lib/api';
+import { checkDemoServer, hasServer, isDemo, isDemoServer, isTryMode } from './lib/api';
 import { exitDemo } from './lib/demo';
 import { seedDemo } from './lib/demoSeed';
 import { Welcome } from './screens/Welcome';
@@ -37,6 +37,14 @@ function DemoBar() {
       <button type="button" onClick={() => void exitDemo()}>{t('demoExit')}</button>
     </div>
   );
+}
+
+function DemoServerBar() {
+  const { t } = useLang();
+  const [on, setOn] = useState(isDemoServer());
+  useEffect(() => { void checkDemoServer().then(setOn); }, []);
+  if (!on) return null;
+  return <div className="demo-bar" role="status"><span>{t('demoServerBar')}</span></div>;
 }
 
 function Router() {
@@ -100,6 +108,7 @@ createRoot(document.getElementById('root')!).render(
     <LangProvider>
       <ConfirmProvider>
         <DemoBar />
+        <DemoServerBar />
         <Router />
       </ConfirmProvider>
     </LangProvider>

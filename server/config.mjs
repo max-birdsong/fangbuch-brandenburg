@@ -10,6 +10,10 @@ export function loadConfig(env = process.env) {
     port: int(env.PORT, 8080),
     appUrl: (env.APP_URL || 'http://localhost:8080').replace(/\/$/, ''),
     production: env.NODE_ENV === 'production',
+    // Demo server: sign-in codes are shown in the app instead of emailed, and every screen says
+    // "demo". Only for trying the app with made-up entries (e.g. Sliplane's free 48-hour server).
+    // Never on the real server: anyone could sign in with any email address.
+    demo: env.DEMO_SERVER === '1',
     dataDir,
     dbFile: join(dataDir, 'captura.db'),
     backupDir: join(dataDir, 'backups'),
@@ -52,7 +56,7 @@ export function configProblems(cfg) {
   const p = [];
   if (!cfg.production) return p;
   if (!/^https:\/\//.test(cfg.appUrl)) p.push('APP_URL must start with https://');
-  if (!cfg.smtp.host) p.push('SMTP_HOST is not set (nobody could sign in)');
+  if (!cfg.smtp.host && !cfg.demo) p.push('SMTP_HOST is not set (nobody could sign in)');
   if (cfg.backup.passphrase.length < 20) p.push('BACKUP_PASSPHRASE must be at least 20 characters');
   if (!(cfg.retentionYears >= 1)) p.push('RETENTION_YEARS must be a whole number of years (1 or more)');
   return p;

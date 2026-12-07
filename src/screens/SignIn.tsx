@@ -8,6 +8,7 @@ export function SignIn() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
+  const [demoCode, setDemoCode] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -42,7 +43,8 @@ export function SignIn() {
             onSubmit={(e) => {
               e.preventDefault();
               void run(async () => {
-                await sendLoginCode(email.trim());
+                const dc = await sendLoginCode(email.trim());
+                if (dc) { setDemoCode(dc); setCode(dc); }
                 setSent(true);
               });
             }}
@@ -56,8 +58,8 @@ export function SignIn() {
           </form>
         ) : (
           <div className="stack">
-            <p>{t('codeSent', { email })}</p>
-            <button
+            {demoCode ? <p className="demo-note">{t('demoCodeNote')}</p> : <p>{t('codeSent', { email })}</p>}
+            {!demoCode && <button
               className="btn primary big"
               disabled={busy}
               onClick={() =>
@@ -68,8 +70,8 @@ export function SignIn() {
               }
             >
               {t('linkDone')}
-            </button>
-            <details className="stack-sm">
+            </button>}
+            <details className="stack-sm" open={!!demoCode}>
               <summary className="link-btn">{t('orCode')}</summary>
               <form
                 className="stack-sm"
