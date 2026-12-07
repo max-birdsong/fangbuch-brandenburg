@@ -20,7 +20,7 @@ Status: **proof of concept / pilot**. Licensed to IfB, all rights reserved.
 - Personal dashboard ("Statistik"): season numbers, personal records per species, fish per hour by month, by water and by time of day, totals for all participants (only shown from 5 anglers on) and what was caught recently.
 - Realistic size limits per species (`SPECIES_MAX_CM` in `src/data/catalog.ts`): unusually large fish need a second tap, impossible sizes are refused.
 - Anglers can download their own data (CSV) and delete their account with all data (everything is deleted). Accounts unused for `RETENTION_YEARS` (server setting, placeholder 3) are deleted automatically every night; their fishing data is kept only in anonymous archive tables.
-- Interreg funding line on the start screen and in the profile; the official logo file goes in `public/logos/`.
+- OderZusammen and Interreg logos on the start screen and in the profile (`public/logos/`).
 
 ## How it is built
 
