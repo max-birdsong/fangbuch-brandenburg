@@ -54,28 +54,28 @@ export function signInEmail({ code, link, lang }) {
     'https://www.ifb-potsdam.de'
   ].join('\n');
   const html = `<!doctype html><html lang="${lang in T ? lang : 'de'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(L.subject)}</title></head>
-<body style="margin:0;padding:0;background:#F4F6FA">
+<body style="margin:0;padding:0;background:#F3F6F6">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(L.or)} ${esc(code)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6FA"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;font-family:Helvetica,Arial,sans-serif;color:#121C30">
-<tr><td style="background:#15233F;border-radius:14px 14px 0 0;padding:20px 28px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F6F6"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;font-family:Helvetica,Arial,sans-serif;color:#0E2A33">
+<tr><td style="background:#0E3B45;border-radius:14px 14px 0 0;padding:20px 28px">
   <div style="font-size:20px;font-weight:bold;color:#ffffff">ScienceAngler</div>
-  <div style="font-size:13px;color:#AFC3E3;margin-top:2px">${esc(L.sub)}</div>
+  <div style="font-size:13px;color:#9CCBD3;margin-top:2px">${esc(L.sub)}</div>
 </td></tr>
 <tr><td style="background:#ffffff;padding:28px 28px 8px">
-  <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#121C30">${esc(L.title)}</h1>
-  <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#56637A">${esc(L.intro)}</p>
-  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:10px;background:#15233F">
+  <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#0E2A33">${esc(L.title)}</h1>
+  <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#4A6A72">${esc(L.intro)}</p>
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:10px;background:#0E3B45">
     <a href="${esc(link)}" style="display:inline-block;padding:14px 32px;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">${esc(L.button)}</a>
   </td></tr></table>
 </td></tr>
 <tr><td style="background:#ffffff;padding:24px 28px 28px">
-  <p style="margin:0 0 8px;font-size:14px;color:#56637A">${esc(L.or)}</p>
-  <div style="display:inline-block;padding:10px 18px;border-radius:10px;background:#F4F6FA;border:1px solid #DCE2EC;font-family:'Courier New',monospace;font-size:26px;font-weight:bold;letter-spacing:6px;color:#121C30">${esc(code)}</div>
+  <p style="margin:0 0 8px;font-size:14px;color:#4A6A72">${esc(L.or)}</p>
+  <div style="display:inline-block;padding:10px 18px;border-radius:10px;background:#F3F6F6;border:1px solid #D5E0E2;font-family:'Courier New',monospace;font-size:26px;font-weight:bold;letter-spacing:6px;color:#0E2A33">${esc(code)}</div>
 </td></tr>
-<tr><td style="background:#ffffff;border-top:1px solid #DCE2EC;border-radius:0 0 14px 14px;padding:18px 28px 22px">
-  <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:#7F8AA0">${esc(L.why)}</p>
-  <p style="margin:0;font-size:12px;line-height:1.5;color:#7F8AA0">${esc(L.org)} <a href="https://www.ifb-potsdam.de" style="color:#2E6BB3">ifb-potsdam.de</a></p>
+<tr><td style="background:#ffffff;border-top:1px solid #D5E0E2;border-radius:0 0 14px 14px;padding:18px 28px 22px">
+  <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:#7A9095">${esc(L.why)}</p>
+  <p style="margin:0;font-size:12px;line-height:1.5;color:#7A9095">${esc(L.org)} <a href="https://www.ifb-potsdam.de" style="color:#1F7A8C">ifb-potsdam.de</a></p>
 </td></tr>
 </table></td></tr></table></body></html>`;
   return { subject: L.subject, text, html };
