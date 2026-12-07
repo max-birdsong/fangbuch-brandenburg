@@ -21,8 +21,8 @@ async function started(s: Session) {
 }
 
 /** Sends the sign-in email. On a demo server nothing is emailed and the code comes back here. */
-export async function sendLoginCode(email: string): Promise<string | undefined> {
-  const { claim, demoCode } = await api<{ claim: string; demoCode?: string }>('POST', 'auth/code', { email });
+export async function sendLoginCode(email: string, lang?: string): Promise<string | undefined> {
+  const { claim, demoCode } = await api<{ claim: string; demoCode?: string }>('POST', 'auth/code', { email, lang });
   try { sessionStorage.setItem(CLAIM, claim); } catch { /* ignore */ }
   return demoCode;
 }

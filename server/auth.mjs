@@ -44,7 +44,7 @@ export function createAuth({ db, cfg, sendMail }) {
     ipHits.set(ip, hits);
   }
 
-  async function requestCode(rawEmail, ip) {
+  async function requestCode(rawEmail, ip, lang) {
     const email = normEmail(rawEmail);
     if (!EMAIL_RE.test(email) || email.length > 254) throw new HttpError(400, 'invalid_email');
     rateLimit(email, ip);
@@ -57,7 +57,7 @@ export function createAuth({ db, cfg, sendMail }) {
       .run(randomUUID(), email, hash(code), hash(link), hash(claim), created, new Date(Date.now() + CODE_TTL_MIN * 60_000).toISOString());
     // Demo server: the code is shown in the app, nothing is emailed.
     if (cfg.demo) return { claim, demoCode: code };
-    await sendMail({ to: email, ...signInEmail({ code, link: `${cfg.appUrl}/?login=${link}` }) });
+    await sendMail({ to: email, ...signInEmail({ code, link: `${cfg.appUrl}/?login=${link}`, lang }) });
     return { claim };
   }
 

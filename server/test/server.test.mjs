@@ -87,8 +87,8 @@ test('sign in with the emailed code; email is case-insensitive', async () => {
   assert.equal(s.user.isAdmin, false);
   const mail = lastMail('angler.one@example.org');
   assert.match(mail.subject, /CatchCounter/);
-  assert.match(mail.html, /Zaloguj się do CatchCounter/);
-  assert.ok(mail.html.indexOf('?login=') < mail.html.indexOf(codeOf('angler.one@example.org')), 'link comes before the code');
+  assert.match(mail.subject, /Anmeldelink/, 'German by default');
+  assert.ok(mail.text.indexOf('?login=') < mail.text.indexOf(codeOf('angler.one@example.org')), 'link comes before the code');
   assert.ok(mail.text.includes('https://captura.test/?login='));
   const me = await call('GET', '/api/me', { token: s.token });
   assert.equal(me.json.user.email, 'angler.one@example.org');
@@ -362,4 +362,14 @@ test('demo server: code comes back in the app, no email; real server never retur
     ddb.close();
     rmSync(ddir, { recursive: true, force: true });
   }
+});
+
+test('sign-in email comes in the angler\'s language', async () => {
+  await call('POST', '/api/auth/code', { body: { email: 'pl@example.org', lang: 'pl' } });
+  assert.match(lastMail('pl@example.org').subject, /logowania/);
+  assert.match(lastMail('pl@example.org').html, /Zaloguj się/);
+  await call('POST', '/api/auth/code', { body: { email: 'en@example.org', lang: 'en' } });
+  assert.match(lastMail('en@example.org').subject, /sign-in link/);
+  await call('POST', '/api/auth/code', { body: { email: 'xx@example.org', lang: '<b>' } });
+  assert.match(lastMail('xx@example.org').subject, /Anmeldelink/, 'unknown language falls back to German');
 });
