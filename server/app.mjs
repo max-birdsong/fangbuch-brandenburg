@@ -25,6 +25,7 @@ export function createApp({ cfg, db, sendMail }) {
 
   // [method, path, handler(req, body, query) -> JSON-able value | {csv, filename}]
   const routes = [
+    ['GET', '/api/info', () => ({ demo: cfg.demo })],
     ['POST', '/api/auth/code', (req, b) => auth.requestCode(b.email, clientIp(req))],
     ['POST', '/api/auth/verify', (req, b) => auth.verifyCode(b.email, b.code)],
     ['POST', '/api/auth/link', (req, b) => auth.useLink(b.token)],

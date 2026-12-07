@@ -14,6 +14,7 @@ if (problems.length) {
   console.error('CatchCounter cannot start:\n  - ' + problems.join('\n  - '));
   process.exit(1);
 }
+if (cfg.demo) console.warn('WARNING: DEMO_SERVER=1. Sign-in codes are shown in the app, not emailed. Test data only, never the real server.');
 if (!cfg.backup.s3) console.warn('WARNING: OFFSITE_S3_BUCKET is not set, backups stay on this server only');
 if (!cfg.healthcheckUrl) console.warn('WARNING: HEALTHCHECK_URL is not set, nobody is told if backups stop');
 

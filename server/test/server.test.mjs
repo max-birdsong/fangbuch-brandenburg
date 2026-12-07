@@ -328,3 +328,37 @@ test('opening the database again does not re-run migrations', () => {
   assert.equal(again.prepare('pragma user_version').get().user_version, 1);
   again.close();
 });
+
+test('demo server: code comes back in the app, no email; real server never returns it', async () => {
+  // The normal server (this file's) does not reveal codes and says it is not a demo.
+  assert.equal((await call('GET', '/api/info')).json.demo, false);
+  const real = await call('POST', '/api/auth/code', { body: { email: 'real@ifb.test' } });
+  assert.equal(real.status, 200);
+  assert.equal(real.json.demoCode, undefined);
+
+  // A separate demo server with its own database.
+  const ddir = mkdtempSync(join(tmpdir(), 'captura-demo-'));
+  const dcfg = loadConfig({ DATA_DIR: ddir, STATIC_DIR: join(dir, 'dist'), APP_URL: 'https://demo.test', DEMO_SERVER: '1', NODE_ENV: 'production', BACKUP_PASSPHRASE: 'test-passphrase-long-enough' });
+  const { configProblems } = await import('../config.mjs');
+  assert.deepEqual(configProblems(dcfg), [], 'a demo server needs no email server');
+  const ddb = openDb(join(ddir, 'captura.db'));
+  const sent = [];
+  const dapp = createApp({ cfg: dcfg, db: ddb, sendMail: async (m) => sent.push(m) });
+  const dserver = createServer(dapp.handle);
+  await new Promise((r) => dserver.listen(0, '127.0.0.1', r));
+  const dbase = `http://127.0.0.1:${dserver.address().port}`;
+  try {
+    const info = await (await fetch(dbase + '/api/info')).json();
+    assert.equal(info.demo, true);
+    const r = await (await fetch(dbase + '/api/auth/code', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'tester@ifb.test' }) })).json();
+    assert.match(r.demoCode, /^\d{6}$/);
+    assert.equal(sent.length, 0);
+    const v = await fetch(dbase + '/api/auth/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'tester@ifb.test', code: r.demoCode }) });
+    assert.equal(v.status, 200);
+    assert.ok((await v.json()).token);
+  } finally {
+    dserver.close();
+    ddb.close();
+    rmSync(ddir, { recursive: true, force: true });
+  }
+});

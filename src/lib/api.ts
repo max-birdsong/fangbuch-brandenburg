@@ -61,3 +61,17 @@ export async function api<T = unknown>(method: 'GET' | 'POST' | 'DELETE', path: 
   }
   return data as T;
 }
+
+// Demo server (DEMO_SERVER=1 on the server): sign-in codes come back in the app and every screen
+// says "demo". Remembered for the session so the bar shows at once after the first check.
+const DEMO_KEY = 'captura-demo-server';
+let demoServer = (() => { try { return sessionStorage.getItem(DEMO_KEY) === '1'; } catch { return false; } })();
+export const isDemoServer = () => demoServer;
+export async function checkDemoServer(): Promise<boolean> {
+  if (!hasServer) return false;
+  try {
+    demoServer = !!(await api<{ demo?: boolean }>('GET', 'info')).demo;
+    try { sessionStorage.setItem(DEMO_KEY, demoServer ? '1' : '0'); } catch { /* ignore */ }
+  } catch { /* offline: keep the last answer */ }
+  return demoServer;
+}
