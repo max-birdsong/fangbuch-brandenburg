@@ -373,3 +373,25 @@ test('sign-in email comes in the angler\'s language', async () => {
   await call('POST', '/api/auth/code', { body: { email: 'xx@example.org', lang: '<b>' } });
   assert.match(lastMail('xx@example.org').subject, /Anmeldelink/, 'unknown language falls back to German');
 });
+
+test('demo seed: made-up anglers fill the shared numbers and can be removed again', async () => {
+  const { seedDemo, removeDemo } = await import('../demo-seed.mjs');
+  const { createData } = await import('../data.mjs');
+  const ddir = mkdtempSync(join(tmpdir(), 'captura-seed-'));
+  const ddb = openDb(join(ddir, 'captura.db'));
+  try {
+    const data = createData({ db: ddb, cfg: loadConfig({ DATA_DIR: ddir, APP_URL: 'https://x.test' }) });
+    const r = seedDemo(ddb, data);
+    assert.equal(r.anglers, 14);
+    const year = new Date().getFullYear();
+    const c = data.communityStats(year);
+    // Seeded days fall in the last 60 days, so in January some may be in last year.
+    if (c.enough) assert.ok(c.anglers >= 5);
+    assert.ok(ddb.prepare("select count(*) n from users where email like '%@demo.invalid'").get().n === 14);
+    assert.equal(removeDemo(ddb), 14);
+    assert.equal(ddb.prepare('select count(*) n from trips').get().n, 0, 'their fishing days go too');
+  } finally {
+    ddb.close();
+    rmSync(ddir, { recursive: true, force: true });
+  }
+});

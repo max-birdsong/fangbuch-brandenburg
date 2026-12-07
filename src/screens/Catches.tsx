@@ -181,40 +181,27 @@ export function Catches() {
 
         <BitingCard stats={water} />
 
-        {hasServer && (
+        {comm && (
           <section className="card stack-sm community">
             <h2 className="viz-title">{t('communityTitle', { year: commYear })}</h2>
-            {comm ? (
-              <>
-                <dl className="kpis small">
-                  <div><dt>{t('communityAnglers')}</dt><dd>{nf(comm.anglers)}</dd></div>
-                  <div><dt>{t('statDays')}</dt><dd>{nf(comm.days ?? 0)}</dd></div>
-                  <div><dt>{t('statFish')}</dt><dd>{nf(comm.fish ?? 0)}</dd></div>
-                </dl>
-                {commPerHour !== null && st.perHour !== null && season !== 'all' && (
-                  <p className="small">{t('communityYou', { you: nf(st.perHour, 2), all: nf(commPerHour, 2) })}</p>
-                )}
-                {comm.recentSpecies && Object.keys(comm.recentSpecies).length > 0 && (
-                  <>
-                    <h3 className="sub-label">{t('recentTitle')}</h3>
-                    <ul className="species-list">
-                      {Object.entries(comm.recentSpecies).map(([code, n]) => (
-                        <li key={code} className="row between"><span>{label(SPECIES, code, lang)}</span><span className="muted">{n}</span></li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </>
-            ) : (
-              <p className="muted small">{community ? t('communityFew', { n: community.anglers }) : t('communityOffline')}</p>
-            )}
-          </section>
-        )}
-
-        {trips.length > 0 && (
-          <section className="card contrib stack-sm">
-            <h2 className="viz-title">{t('contribTitle')}</h2>
-            <p className="small">{t('contribText', { days: nf(st.days), zero: nf(st.zeroDays) })}</p>
+            <dl className="kpis small">
+                <div><dt>{t('communityAnglers')}</dt><dd>{nf(comm.anglers)}</dd></div>
+                <div><dt>{t('statDays')}</dt><dd>{nf(comm.days ?? 0)}</dd></div>
+                <div><dt>{t('statFish')}</dt><dd>{nf(comm.fish ?? 0)}</dd></div>
+              </dl>
+              {commPerHour !== null && st.perHour !== null && season !== 'all' && (
+                <p className="small">{t('communityYou', { you: nf(st.perHour, 2), all: nf(commPerHour, 2) })}</p>
+              )}
+              {comm.recentSpecies && Object.keys(comm.recentSpecies).length > 0 && (
+                <>
+                  <h3 className="sub-label">{t('recentTitle')}</h3>
+                  <ul className="species-list">
+                    {Object.entries(comm.recentSpecies).map(([code, n]) => (
+                      <li key={code} className="row between"><span>{label(SPECIES, code, lang)}</span><span className="muted">{n}</span></li>
+                    ))}
+                  </ul>
+                </>
+              )}
           </section>
         )}
 

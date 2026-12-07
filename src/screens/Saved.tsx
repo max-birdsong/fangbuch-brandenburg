@@ -68,9 +68,6 @@ export function Saved({ tripId }: { tripId: string }) {
               </span>
             </li>
           )}
-          <li className="saved-item">
-            <span>{t('savedThanks')}</span>
-          </li>
         </ul>
       </div>
       <footer className="actionbar stack-sm">
