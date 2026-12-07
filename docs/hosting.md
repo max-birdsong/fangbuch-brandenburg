@@ -55,7 +55,6 @@ else is a rough order of steps, not agreed dates.
 - **Before launch, dates to agree:**
   - name and web address
   - privacy text and retention period to the data protection officer (Erik)
-  - Interreg logo files (Julia)
   - Polish texts checked by a native speaker; species list and size limits checked by a fish biologist
   - a test with IfB staff and a few anglers on both sides of the Oder, then fixes
   - recruitment material in German and Polish; Polish partners lined up
