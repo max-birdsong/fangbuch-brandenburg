@@ -2,7 +2,7 @@ import type { Lang } from './data/catalog';
 
 const de = {
   institute: 'Institut für Binnenfischerei e.V. Potsdam-Sacrow',
-  welcomeTitle: 'CatchCounter',
+  welcomeTitle: 'ScienceAngler',
   welcomeTitle2: 'Fangbuch für Referenzangler:innen',
   welcomeIntro: 'Dein persönliches Fangbuch für Flüsse und Seen in Brandenburg und Westpolen. Jeder Eintrag hilft der Fischereiforschung, auch Tage ohne Fang.',
   getStarted: 'Loslegen',
@@ -201,8 +201,8 @@ const de = {
   syncNow: 'Jetzt synchronisieren',
   deleteAccount: 'Konto und alle Daten löschen',
   deleteAccountQ: 'Wirklich dein Konto und alle Einträge endgültig löschen?',
-  about: 'Über CatchCounter',
-  aboutText: 'CatchCounter ist ein Fangbuch des Instituts für Binnenfischerei e.V. Potsdam-Sacrow für Anglerinnen und Angler in Brandenburg und Westpolen. Als Referenzangler:in machst du bei einem Bürgerwissenschaftsprojekt mit: Deine Einträge, auch Tage ohne Fang, helfen, die Fischbestände und die Angelfischerei besser zu verstehen.',
+  about: 'Über ScienceAngler',
+  aboutText: 'ScienceAngler ist ein Fangbuch des Instituts für Binnenfischerei e.V. Potsdam-Sacrow für Anglerinnen und Angler in Brandenburg und Westpolen. Als Referenzangler:in machst du bei einem Bürgerwissenschaftsprojekt mit: Deine Einträge, auch Tage ohne Fang, helfen, die Fischbestände und die Angelfischerei besser zu verstehen.',
   osm: 'Gewässerdaten © OpenStreetMap-Mitwirkende (ODbL)',
   version: 'Version',
 
@@ -285,7 +285,7 @@ export type StringKey = keyof typeof de;
 
 const en: Record<StringKey, string> = {
   institute: 'Institute of Inland Fisheries e.V. Potsdam-Sacrow',
-  welcomeTitle: 'CatchCounter',
+  welcomeTitle: 'ScienceAngler',
   welcomeTitle2: 'Reference Angler Logbook',
   welcomeIntro: 'Your personal fishing log for rivers and lakes in Brandenburg and western Poland. Every entry helps fisheries research, including days without a catch.',
   getStarted: 'Get started',
@@ -484,8 +484,8 @@ const en: Record<StringKey, string> = {
   syncNow: 'Sync now',
   deleteAccount: 'Delete account and all data',
   deleteAccountQ: 'Really delete your account and all entries permanently?',
-  about: 'About CatchCounter',
-  aboutText: 'CatchCounter is a catch log by the Institute of Inland Fisheries (Institut für Binnenfischerei e.V.) Potsdam-Sacrow for anglers in Brandenburg and western Poland. As a reference angler you take part in a citizen science project: your entries, including days without a catch, help us understand fish stocks and recreational fishing.',
+  about: 'About ScienceAngler',
+  aboutText: 'ScienceAngler is a catch log by the Institute of Inland Fisheries (Institut für Binnenfischerei e.V.) Potsdam-Sacrow for anglers in Brandenburg and western Poland. As a reference angler you take part in a citizen science project: your entries, including days without a catch, help us understand fish stocks and recreational fishing.',
   osm: 'Water data © OpenStreetMap contributors (ODbL)',
   version: 'Version',
 
@@ -568,7 +568,7 @@ const en: Record<StringKey, string> = {
 // Informal "Ty" as in the German "du". Counts avoid Polish plural forms ("ryby: 5", "5 szt.").
 const pl: Record<StringKey, string> = {
   institute: 'Institut für Binnenfischerei e.V. Potsdam-Sacrow',
-  welcomeTitle: 'CatchCounter',
+  welcomeTitle: 'ScienceAngler',
   welcomeTitle2: 'Dziennik wędkarzy referencyjnych',
   welcomeIntro: 'Twój osobisty dziennik połowów dla rzek i jezior Brandenburgii i zachodniej Polski. Każdy wpis pomaga badaniom rybackim, także dni bez ryby.',
   getStarted: 'Zaczynamy',
@@ -766,8 +766,8 @@ const pl: Record<StringKey, string> = {
   syncNow: 'Synchronizuj teraz',
   deleteAccount: 'Usuń konto i wszystkie dane',
   deleteAccountQ: 'Na pewno trwale usunąć konto i wszystkie wpisy?',
-  about: 'O aplikacji CatchCounter',
-  aboutText: 'CatchCounter to dziennik połowów Institut für Binnenfischerei e.V. w Poczdamie-Sacrow (Niemcy) dla wędkarzy z Brandenburgii i zachodniej Polski. Jako wędkarz referencyjny bierzesz udział w projekcie nauki obywatelskiej: Twoje wpisy, także dni bez połowu, pomagają lepiej zrozumieć stan rybostanu i wędkarstwa.',
+  about: 'O aplikacji ScienceAngler',
+  aboutText: 'ScienceAngler to dziennik połowów Institut für Binnenfischerei e.V. w Poczdamie-Sacrow (Niemcy) dla wędkarzy z Brandenburgii i zachodniej Polski. Jako wędkarz referencyjny bierzesz udział w projekcie nauki obywatelskiej: Twoje wpisy, także dni bez połowu, pomagają lepiej zrozumieć stan rybostanu i wędkarstwa.',
   osm: 'Dane o łowiskach © współtwórcy OpenStreetMap (ODbL)',
   version: 'Wersja',
 

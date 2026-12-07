@@ -1,4 +1,4 @@
-// Starts CatchCounter: `node server/index.mjs` (or `npm start`). Settings: environment variables,
+// Starts ScienceAngler: `node server/index.mjs` (or `npm start`). Settings: environment variables,
 // see deploy/.env.example.
 import { createServer } from 'node:http';
 import { mkdirSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { scheduleNightly } from './jobs.mjs';
 const cfg = loadConfig();
 const problems = configProblems(cfg);
 if (problems.length) {
-  console.error('CatchCounter cannot start:\n  - ' + problems.join('\n  - '));
+  console.error('ScienceAngler cannot start:\n  - ' + problems.join('\n  - '));
   process.exit(1);
 }
 if (cfg.demo) console.warn('WARNING: DEMO_SERVER=1. Sign-in codes are shown in the app, not emailed. Test data only, never the real server.');
@@ -24,7 +24,7 @@ const app = createApp({ cfg, db, sendMail: createMailer(cfg.smtp) });
 
 const server = createServer(app.handle);
 server.listen(cfg.port, () => {
-  console.log(`CatchCounter running on port ${cfg.port} for ${cfg.appUrl} (database ${cfg.dbFile}, ${cfg.adminEmails.length} admins)`);
+  console.log(`ScienceAngler running on port ${cfg.port} for ${cfg.appUrl} (database ${cfg.dbFile}, ${cfg.adminEmails.length} admins)`);
 });
 scheduleNightly({ db, cfg, data: app.data, auth: app.auth, log: console.log });
 
